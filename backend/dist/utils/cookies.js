@@ -1,7 +1,11 @@
+// The frontend reaches the API through a same-origin proxy (/api → Render, see
+// frontend/vercel.json), so the cookie is first-party and "lax" is enough.
+// Set COOKIE_SAMESITE=none only if the frontend calls the API on another domain.
+const sameSite = process.env.COOKIE_SAMESITE === "none" ? "none" : "lax";
 const COOKIE_OPTIONS = {
     httpOnly: true,
     secure: true,
-    sameSite: "none",
+    sameSite,
     path: "/",
 };
 export const setAuthCookie = (res, token) => {

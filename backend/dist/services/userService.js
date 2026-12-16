@@ -1,7 +1,7 @@
 import jwt from "jsonwebtoken";
-import { EmployeeModel, EmployerModel, } from "../models/UserModels.js";
+import { EmployeeModel, EmployerModel } from "../models/UserModels.js";
 import { AppError } from "../middleware/errorMiddleware.js";
-import transporter from "../utils/sendEmail.js";
+import { sendEmail } from "../utils/sendEmail.js";
 import { sha256, randomToken } from "../utils/hash.js";
 // ---------- Token helper ----------
 const signToken = (payload) => {
@@ -58,9 +58,7 @@ export const loginUser = async (email, password, type) => {
     return signToken(payload);
 };
 const computeStats = (employees, roleSalaries) => employees.reduce((acc, emp) => {
-    const salary = roleSalaries[emp.role.toLowerCase()] ??
-        roleSalaries["default"] ??
-        0;
+    const salary = roleSalaries[emp.role.toLowerCase()] ?? roleSalaries["default"] ?? 0;
     acc.totalPayroll += salary;
     if (!emp.address || !emp.phone) {
         acc.missingInfoCount += 1;
@@ -164,13 +162,14 @@ export const sendResetPasswordLink = async (email, type) => {
     user.resetPasswordToken = sha256(rawToken);
     user.resetPasswordExpires = new Date(Date.now() + RESET_TTL_MS);
     await user.save();
-    const resetLink = `${process.env.FRONTEND_URL}` +
-        `/reset-password?token=${rawToken}&side=${type}`;
-    await transporter.sendMail({
-        from: process.env.EMAIL,
-        to: user.email,
-        subject: "Password Reset",
-        html: `
+    const resetLink = `${process.env.FRONTEND_URL}` + `/reset-password?token=${rawToken}&side=${type}`;
+    // Never let a delivery failure change the response: the caller always gets
+    // the same "if an account exists" message, so failures can't reveal accounts.
+    try {
+        await sendEmail({
+            to: user.email,
+            subject: "Password Reset",
+            html: `
       <h2>Password Reset</h2>
 
       <p>
@@ -182,7 +181,12 @@ export const sendResetPasswordLink = async (email, type) => {
         Reset Password
       </a>
     `,
-    });
+            text: `Reset your password (link expires in 5 minutes): ${resetLink}`,
+        });
+    }
+    catch (err) {
+        console.error(`Password reset email to ${type} failed:`, err);
+    }
 };
 export const resetPasswordService = async (rawToken, newPassword, type) => {
     const tokenHash = sha256(rawToken);
