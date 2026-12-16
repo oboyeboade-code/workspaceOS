@@ -31,9 +31,23 @@ const App = () => (
           <Route path="/employer-register" element={<EmployerRegister />} />
           <Route path="/forgot-password" element={<ForgotPassword />} />
           <Route path="/reset-password" element={<ResetPassword />} />
-          <Route path="/employer" element={<RequireEmployer><EmployerDashboard /></RequireEmployer>} />
+          <Route
+            path="/employer"
+            element={
+              <RequireEmployer>
+                <EmployerDashboard />
+              </RequireEmployer>
+            }
+          />
           <Route path="/employee/:id" element={<WorkerDetail />} />
-          <Route path="/employee" element={<RequireEmployee><EmployeeDashboard /></RequireEmployee>} />
+          <Route
+            path="/employee"
+            element={
+              <RequireEmployee>
+                <EmployeeDashboard />
+              </RequireEmployee>
+            }
+          />
           <Route path="*" element={<NotFound />} />
         </Routes>
       </BrowserRouter>

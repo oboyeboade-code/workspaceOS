@@ -5,7 +5,10 @@ import { AppError } from "../middleware/errorMiddleware.js";
 // ---------- Reusable primitives ----------
 const email = z.string().trim().toLowerCase().email().max(50);
 const password = z.string().min(8).max(128);
-const phone = z.string().trim().regex(/^\d{11}$/, "Phone must be 11 digits");
+const phone = z
+  .string()
+  .trim()
+  .regex(/^\d{11}$/, "Phone must be 11 digits");
 const adminCode = z
   .string()
   .trim()

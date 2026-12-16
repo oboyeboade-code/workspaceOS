@@ -5,11 +5,7 @@ import { AppError } from "./errorMiddleware.js";
 import type { AuthTokenPayload, UserRole } from "../types/express.js";
 
 /** Require a valid, non-blacklisted JWT in the `token` cookie. */
-export const protect = async (
-  req: Request,
-  _res: Response,
-  next: NextFunction
-): Promise<void> => {
+export const protect = async (req: Request, _res: Response, next: NextFunction): Promise<void> => {
   try {
     const token = req.cookies?.token as string | undefined;
     if (!token) throw new AppError("Not authorized, no token provided", 401);

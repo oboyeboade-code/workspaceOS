@@ -10,7 +10,8 @@ import { CheckCircle2, Loader2, MailCheck } from "lucide-react";
 
 const ForgotPassword = () => {
   const [params] = useSearchParams();
-  const side = (params.get("side") === "employer" ? "employer" : "employee") as "employer" | "employee";
+  const side = (params.get("side") === "employer" ? "employer" : "employee") as
+    "employer" | "employee";
 
   const [email, setEmail] = useState("");
   const [loading, setLoading] = useState(false);
@@ -33,7 +34,7 @@ const ForgotPassword = () => {
             backTo: "/login",
             backLabel: "Back to sign in",
           },
-    [side]
+    [side],
   );
 
   const onSubmit = async (e: React.FormEvent) => {
@@ -58,12 +59,17 @@ const ForgotPassword = () => {
             <div className="space-y-1">
               <p className="font-semibold">Check your inbox</p>
               <p className="text-sm text-muted-foreground">
-                If an account exists for <span className="font-medium text-foreground">{email}</span>, we've sent a reset link. The link will expire in 30 minutes.
+                If an account exists for{" "}
+                <span className="font-medium text-foreground">{email}</span>, we've sent a reset
+                link. The link will expire in 30 minutes.
               </p>
             </div>
           </div>
           <div className="flex flex-col gap-2 text-sm text-muted-foreground">
-            <p className="inline-flex items-center gap-1.5"><CheckCircle2 className="h-4 w-4 text-accent" /> Didn't get it? Check spam or try again in a minute.</p>
+            <p className="inline-flex items-center gap-1.5">
+              <CheckCircle2 className="h-4 w-4 text-accent" /> Didn't get it? Check spam or try
+              again in a minute.
+            </p>
             <button
               type="button"
               onClick={() => setSent(false)}
@@ -108,14 +114,20 @@ const ForgotPassword = () => {
             {side === "employee" ? (
               <p>
                 Are you an employer?{" "}
-                <Link to="/forgot-password?side=employer" className="font-semibold text-foreground hover:underline">
+                <Link
+                  to="/forgot-password?side=employer"
+                  className="font-semibold text-foreground hover:underline"
+                >
                   Reset employer password
                 </Link>
               </p>
             ) : (
               <p>
                 Are you an employee?{" "}
-                <Link to="/forgot-password" className="font-semibold text-foreground hover:underline">
+                <Link
+                  to="/forgot-password"
+                  className="font-semibold text-foreground hover:underline"
+                >
                   Reset employee password
                 </Link>
               </p>
@@ -125,6 +137,6 @@ const ForgotPassword = () => {
       )}
     </AuthShell>
   );
-}
+};
 
-export default ForgotPassword
+export default ForgotPassword;

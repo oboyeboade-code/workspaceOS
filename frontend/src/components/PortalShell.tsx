@@ -6,9 +6,14 @@ import { LogOut } from "lucide-react";
 import { api } from "@/lib/api";
 import { toast } from "sonner";
 import { useQueryClient } from "@tanstack/react-query";
-    
 
-export const PortalShell = ({ kind, children }: { kind: "employer" | "employee"; children: ReactNode }) => {
+export const PortalShell = ({
+  kind,
+  children,
+}: {
+  kind: "employer" | "employee";
+  children: ReactNode;
+}) => {
   const queryClient = useQueryClient();
   const nav = useNavigate();
   const onLogout = async () => {
@@ -38,4 +43,4 @@ export const PortalShell = ({ kind, children }: { kind: "employer" | "employee";
       <main>{children}</main>
     </div>
   );
-}
+};

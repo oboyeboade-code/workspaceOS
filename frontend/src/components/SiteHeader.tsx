@@ -61,11 +61,7 @@ export const SiteHeader = () => {
           className="flex h-10 w-5 items-center justify-center rounded-md transition-base hover:bg-secondary md:hidden"
           aria-label="Toggle menu"
         >
-          {mobileOpen ? (
-            <X className="h-5 w-5" />
-          ) : (
-            <Menu className="h-5 w-5" />
-          )}
+          {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
         </button>
       </div>
 
@@ -110,22 +106,14 @@ export const SiteHeader = () => {
             </a>
 
             <div className="mt-4 flex flex-col gap-2">
-              <Link
-                to="/login"
-                onClick={() => setMobileOpen(false)}
-              >
+              <Link to="/login" onClick={() => setMobileOpen(false)}>
                 <Button variant="outline" className="w-full">
                   Employee sign in
                 </Button>
               </Link>
 
-              <Link
-                to="/employer-login"
-                onClick={() => setMobileOpen(false)}
-              >
-                <Button className="w-full">
-                  Employer portal
-                </Button>
+              <Link to="/employer-login" onClick={() => setMobileOpen(false)}>
+                <Button className="w-full">Employer portal</Button>
               </Link>
             </div>
           </div>
@@ -133,4 +121,4 @@ export const SiteHeader = () => {
       )}
     </header>
   );
-}
+};

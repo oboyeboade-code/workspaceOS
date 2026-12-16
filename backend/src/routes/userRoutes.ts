@@ -20,34 +20,44 @@ router.post(
   "/register-employer",
   authLimiter,
   validate(registerEmployerSchema),
-  UserController.createEmployer
+  UserController.createEmployer,
 );
-router.post("/login-employee", authLimiter, validate(loginSchema), UserController.login("employee"));
-router.post("/login-employer", authLimiter, validate(loginSchema), UserController.login("employer"));
+router.post(
+  "/login-employee",
+  authLimiter,
+  validate(loginSchema),
+  UserController.login("employee"),
+);
+router.post(
+  "/login-employer",
+  authLimiter,
+  validate(loginSchema),
+  UserController.login("employer"),
+);
 
 router.post(
   "/forgot-password-employer",
   authLimiter,
   validate(forgotPasswordSchema),
-  UserController.forgotPassword("employer")
+  UserController.forgotPassword("employer"),
 );
 router.post(
   "/forgot-password-employee",
   authLimiter,
   validate(forgotPasswordSchema),
-  UserController.forgotPassword("employee")
+  UserController.forgotPassword("employee"),
 );
 router.post(
   "/reset-password-employer",
   authLimiter,
   validate(resetPasswordSchema),
-  UserController.resetPassword("employer")
+  UserController.resetPassword("employer"),
 );
 router.post(
   "/reset-password-employee",
   authLimiter,
   validate(resetPasswordSchema),
-  UserController.resetPassword("employee")
+  UserController.resetPassword("employee"),
 );
 
 // ----- Session -----
@@ -63,7 +73,7 @@ router.post(
   protect,
   requireRole("employer"),
   validate(registerEmployeeSchema),
-  UserController.createEmployee
+  UserController.createEmployee,
 );
 router.get("/employees", protect, requireRole("employer"), UserController.getEmployees);
 router.get("/employees/:id", protect, requireRole("employer"), UserController.getEmployee);
@@ -72,7 +82,7 @@ router.put(
   protect,
   requireRole("employer"),
   validate(updateEmployeeSchema),
-  UserController.updateEmployee
+  UserController.updateEmployee,
 );
 router.delete("/employees/:id", protect, requireRole("employer"), UserController.deleteEmployee);
 
@@ -81,7 +91,7 @@ router.put(
   protect,
   requireRole("employer"),
   validate(updateRoleSalariesSchema),
-  UserController.updateRoleSalaries
+  UserController.updateRoleSalaries,
 );
 
 export default router;

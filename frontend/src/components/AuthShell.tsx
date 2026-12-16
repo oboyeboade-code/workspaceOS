@@ -3,7 +3,13 @@ import { Link } from "react-router-dom";
 import { Logo } from "@/components/Logo";
 import { ArrowLeft } from "lucide-react";
 
-export const AuthShell = ({ children, side, kicker, title, subtitle }: {
+export const AuthShell = ({
+  children,
+  side,
+  kicker,
+  title,
+  subtitle,
+}: {
   children: ReactNode;
   side: "employer" | "employee";
   kicker: string;
@@ -16,7 +22,10 @@ export const AuthShell = ({ children, side, kicker, title, subtitle }: {
       <div className="flex flex-col bg-background">
         <header className="container-app flex h-16 items-center justify-between">
           <Logo />
-          <Link to="/" className="inline-flex items-center gap-1.5 text-sm text-muted-foreground transition-base hover:text-foreground">
+          <Link
+            to="/"
+            className="inline-flex items-center gap-1.5 text-sm text-muted-foreground transition-base hover:text-foreground"
+          >
             <ArrowLeft className="h-4 w-4" /> Home
           </Link>
         </header>
@@ -32,8 +41,18 @@ export const AuthShell = ({ children, side, kicker, title, subtitle }: {
 
       {/* Right — visual panel */}
       <div className="relative hidden overflow-hidden bg-ink lg:block">
-        <div className="absolute inset-0 opacity-20" style={{ backgroundImage: "radial-gradient(hsl(var(--accent) / 0.6) 1px, transparent 1px)", backgroundSize: "28px 28px" }} aria-hidden />
-        <div className="absolute -right-32 top-1/3 h-96 w-96 rounded-full bg-accent/30 blur-3xl" aria-hidden />
+        <div
+          className="absolute inset-0 opacity-20"
+          style={{
+            backgroundImage: "radial-gradient(hsl(var(--accent) / 0.6) 1px, transparent 1px)",
+            backgroundSize: "28px 28px",
+          }}
+          aria-hidden
+        />
+        <div
+          className="absolute -right-32 top-1/3 h-96 w-96 rounded-full bg-accent/30 blur-3xl"
+          aria-hidden
+        />
         <div className="relative flex h-full flex-col justify-between p-12 text-primary-foreground">
           <div>
             <span className="chip border-primary-foreground/15 bg-primary-foreground/5 text-primary-foreground/70">
@@ -49,8 +68,12 @@ export const AuthShell = ({ children, side, kicker, title, subtitle }: {
             <div className="flex items-center gap-3">
               <div className="h-10 w-10 rounded-full bg-emerald-grad" />
               <div>
-                <p className="text-sm font-semibold">{side === "employer" ? "Sade A." : "Marcus T."}</p>
-                <p className="text-xs text-primary-foreground/60">{side === "employer" ? "Founder, Northwind Logistics" : "Field Operations"}</p>
+                <p className="text-sm font-semibold">
+                  {side === "employer" ? "Sade A." : "Marcus T."}
+                </p>
+                <p className="text-xs text-primary-foreground/60">
+                  {side === "employer" ? "Founder, Northwind Logistics" : "Field Operations"}
+                </p>
               </div>
             </div>
           </div>
@@ -58,4 +81,4 @@ export const AuthShell = ({ children, side, kicker, title, subtitle }: {
       </div>
     </div>
   );
-}
+};
