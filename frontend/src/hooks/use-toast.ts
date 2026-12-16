@@ -24,7 +24,7 @@ let count = 0;
 const genId = () => {
   count = (count + 1) % Number.MAX_SAFE_INTEGER;
   return count.toString();
-}
+};
 
 type ActionType = typeof actionTypes;
 
@@ -130,7 +130,7 @@ const dispatch = (action: Action) => {
   listeners.forEach((listener) => {
     listener(memoryState);
   });
-}
+};
 
 type Toast = Omit<ToasterToast, "id">;
 
@@ -161,7 +161,7 @@ const toast = ({ ...props }: Toast) => {
     dismiss,
     update,
   };
-}
+};
 
 const useToast = () => {
   const [state, setState] = useState<State>(memoryState);
@@ -181,6 +181,6 @@ const useToast = () => {
     toast,
     dismiss: (toastId?: string) => dispatch({ type: "DISMISS_TOAST", toastId }),
   };
-}
+};
 
 export { useToast, toast };

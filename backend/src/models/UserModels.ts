@@ -109,7 +109,7 @@ const EmployeeSchema = new Schema<IEmployee, EmployeeModelType>(
       select: false,
     },
   },
-  { timestamps: true }
+  { timestamps: true },
 );
 
 // Employer
@@ -187,7 +187,7 @@ const EmployerSchema = new Schema<IEmployer, EmployerModelType>(
       select: false,
     },
   },
-  { timestamps: true }
+  { timestamps: true },
 );
 
 // Password Hashing Hook
@@ -203,7 +203,7 @@ EmployerSchema.pre("save", hashPassword);
 // Password Comparison Method
 async function comparePassword(
   this: IEmployee | IEmployer,
-  candidatePassword: string
+  candidatePassword: string,
 ): Promise<boolean> {
   return bcrypt.compare(candidatePassword, this.password);
 }

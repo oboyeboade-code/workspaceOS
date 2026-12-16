@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useNavigate, useParams, Link } from "react-router-dom";
 import { PortalShell } from "@/components/PortalShell";
 import { Button } from "@/components/ui/button";
@@ -31,6 +31,7 @@ import {
   Star,
   ShieldCheck,
   Loader2,
+  type LucideIcon,
 } from "lucide-react";
 import { toast } from "sonner";
 
@@ -58,7 +59,7 @@ const buildWorkerForm = (worker: Worker): UpdateWorkerPayload => {
     status: worker.status,
     wkratings: worker.wkratings,
   };
-}
+};
 
 // -------------------------
 // FIELD COMPONENT
@@ -69,7 +70,7 @@ const Field = ({
   value,
   mono,
 }: {
-  icon: any;
+  icon: LucideIcon;
   label: string;
   value: string;
   mono?: boolean;
@@ -79,21 +80,13 @@ const Field = ({
       <div className="flex items-center gap-2 text-muted-foreground">
         <Icon className="h-3.5 w-3.5" />
 
-        <span className="text-xs uppercase tracking-wider">
-          {label}
-        </span>
+        <span className="text-xs uppercase tracking-wider">{label}</span>
       </div>
 
-      <p
-        className={`mt-1.5 truncate text-sm font-semibold ${
-          mono ? "font-mono" : ""
-        }`}
-      >
-        {value}
-      </p>
+      <p className={`mt-1.5 truncate text-sm font-semibold ${mono ? "font-mono" : ""}`}>{value}</p>
     </div>
   );
-}
+};
 
 const WorkerDetail = () => {
   const { id = "" } = useParams();
@@ -113,7 +106,7 @@ const WorkerDetail = () => {
   // -------------------------
   // LOAD WORKER
   // -------------------------
-  const load = async () => {
+  const load = useCallback(async () => {
     setLoading(true);
 
     try {
@@ -127,17 +120,17 @@ const WorkerDetail = () => {
 
       setWorker(res.data);
       setForm(buildWorkerForm(res.data));
-    } catch (err: any) {
-      toast.error(err.message || "Failed to load worker");
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Failed to load worker");
       setWorker(null);
     } finally {
       setLoading(false);
     }
-  };
+  }, [id]);
 
   useEffect(() => {
     load();
-  }, [id]);
+  }, [load]);
 
   // -------------------------
   // SAVE EDIT
@@ -159,8 +152,8 @@ const WorkerDetail = () => {
       setForm(buildWorkerForm(res.data));
 
       setEditOpen(false);
-    } catch (err: any) {
-      toast.error(err.message || "Failed to update profile");
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Failed to update profile");
     } finally {
       setSaving(false);
     }
@@ -184,8 +177,8 @@ const WorkerDetail = () => {
       setDelOpen(false);
 
       nav("/employer");
-    } catch (err: any) {
-      toast.error(err.message || "Failed to delete worker");
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Failed to delete worker");
     } finally {
       setDeleting(false);
     }
@@ -211,9 +204,7 @@ const WorkerDetail = () => {
     return (
       <PortalShell kind="employer">
         <div className="container-app py-20 text-center">
-          <p className="font-display text-3xl font-bold">
-            Worker not found
-          </p>
+          <p className="font-display text-3xl font-bold">Worker not found</p>
 
           <Link to="/employer">
             <Button variant="outline" className="mt-6">
@@ -265,14 +256,10 @@ const WorkerDetail = () => {
             <div className="px-7 pb-7 pt-16">
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
-                  <h1 className="font-display text-3xl font-bold capitalize">
-                    {worker.name}
-                  </h1>
+                  <h1 className="font-display text-3xl font-bold capitalize">{worker.name}</h1>
 
                   <div className="mt-2 flex flex-wrap items-center gap-2">
-                    <span className="chip capitalize">
-                      {worker.role}
-                    </span>
+                    <span className="chip capitalize">{worker.role}</span>
 
                     <span
                       className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold capitalize ${
@@ -283,9 +270,7 @@ const WorkerDetail = () => {
                     >
                       <span
                         className={`h-1.5 w-1.5 rounded-full ${
-                          isActive
-                            ? "bg-accent animate-pulse-dot"
-                            : "bg-muted-foreground"
+                          isActive ? "bg-accent animate-pulse-dot" : "bg-muted-foreground"
                         }`}
                       />
 
@@ -307,11 +292,7 @@ const WorkerDetail = () => {
                     Edit
                   </Button>
 
-                  <Button
-                    variant="destructive"
-                    size="sm"
-                    onClick={() => setDelOpen(true)}
-                  >
+                  <Button variant="destructive" size="sm" onClick={() => setDelOpen(true)}>
                     <Trash2 className="h-4 w-4" />
                     Remove
                   </Button>
@@ -319,38 +300,22 @@ const WorkerDetail = () => {
               </div>
 
               <div className="mt-7 grid gap-3 sm:grid-cols-2">
-                <Field
-                  icon={Mail}
-                  label="Email"
-                  value={worker.email}
-                />
+                <Field icon={Mail} label="Email" value={worker.email} />
 
-                <Field
-                  icon={Phone}
-                  label="Phone"
-                  value={worker.phone}
-                  mono
-                />
+                <Field icon={Phone} label="Phone" value={worker.phone} mono />
 
-                <Field
-                  icon={MapPin}
-                  label="Address"
-                  value={worker.address || "Not provided"}
-                />
+                <Field icon={MapPin} label="Address" value={worker.address || "Not provided"} />
 
                 <Field
                   icon={Calendar}
                   label="Joined"
                   value={
                     worker.createdAt
-                      ? new Date(worker.createdAt).toLocaleDateString(
-                          "en-GB",
-                          {
-                            year: "numeric",
-                            month: "long",
-                            day: "numeric",
-                          }
-                        )
+                      ? new Date(worker.createdAt).toLocaleDateString("en-GB", {
+                          year: "numeric",
+                          month: "long",
+                          day: "numeric",
+                        })
                       : "—"
                   }
                 />
@@ -403,9 +368,7 @@ const WorkerDetail = () => {
       <Dialog open={editOpen} onOpenChange={setEditOpen}>
         <DialogContent className="max-w-lg">
           <DialogHeader>
-            <DialogTitle className="font-display text-2xl">
-              Edit worker
-            </DialogTitle>
+            <DialogTitle className="font-display text-2xl">Edit worker</DialogTitle>
           </DialogHeader>
 
           <form onSubmit={save} className="space-y-4">
@@ -461,10 +424,7 @@ const WorkerDetail = () => {
               onChange={(e) =>
                 setForm((f) => ({
                   ...f,
-                  wkratings:
-                    e.target.value === ""
-                      ? null
-                      : Number(e.target.value),
+                  wkratings: e.target.value === "" ? null : Number(e.target.value),
                 }))
               }
               placeholder="No rating yet"
@@ -474,20 +434,12 @@ const WorkerDetail = () => {
             />
 
             <DialogFooter>
-              <Button
-                type="button"
-                variant="ghost"
-                onClick={() => setEditOpen(false)}
-              >
+              <Button type="button" variant="ghost" onClick={() => setEditOpen(false)}>
                 Cancel
               </Button>
 
               <Button type="submit" disabled={saving}>
-                {saving ? (
-                  <Loader2 className="h-4 w-4 animate-spin" />
-                ) : (
-                  "Save changes"
-                )}
+                {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : "Save changes"}
               </Button>
             </DialogFooter>
           </form>
@@ -498,29 +450,18 @@ const WorkerDetail = () => {
       <AlertDialog open={delOpen} onOpenChange={setDelOpen}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>
-              Remove this worker?
-            </AlertDialogTitle>
+            <AlertDialogTitle>Remove this worker?</AlertDialogTitle>
 
             <AlertDialogDescription>
               This permanently deletes{" "}
-              <span className="font-semibold capitalize">
-                {worker.name}
-              </span>{" "}
-              from your system.
+              <span className="font-semibold capitalize">{worker.name}</span> from your system.
             </AlertDialogDescription>
           </AlertDialogHeader>
 
           <AlertDialogFooter>
-            <AlertDialogCancel disabled={deleting}>
-              Cancel
-            </AlertDialogCancel>
+            <AlertDialogCancel disabled={deleting}>Cancel</AlertDialogCancel>
 
-            <Button
-              variant="destructive"
-              onClick={remove}
-              disabled={deleting}
-            >
+            <Button variant="destructive" onClick={remove} disabled={deleting}>
               {deleting ? (
                 <>
                   <Loader2 className="h-4 w-4 animate-spin" />
@@ -535,6 +476,6 @@ const WorkerDetail = () => {
       </AlertDialog>
     </PortalShell>
   );
-}
+};
 
-export default WorkerDetail
+export default WorkerDetail;

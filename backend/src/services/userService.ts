@@ -1,12 +1,7 @@
 import jwt, { SignOptions } from "jsonwebtoken";
-import {
-  EmployeeModel,
-  EmployerModel,
-  IEmployee,
-  IEmployer,
-} from "../models/UserModels.js";
+import { EmployeeModel, EmployerModel, IEmployee, IEmployer } from "../models/UserModels.js";
 import { AppError } from "../middleware/errorMiddleware.js";
-import transporter from "../utils/sendEmail.js";
+import { sendEmail } from "../utils/sendEmail.js";
 import { sha256, randomToken } from "../utils/hash.js";
 import type { AuthTokenPayload, UserRole } from "../types/express.js";
 
@@ -15,10 +10,7 @@ const signToken = (payload: AuthTokenPayload): string => {
   const secret = process.env.JWT_SECRET;
 
   if (!secret) {
-    throw new AppError(
-      "Server misconfiguration: JWT_SECRET missing",
-      500
-    );
+    throw new AppError("Server misconfiguration: JWT_SECRET missing", 500);
   }
 
   const options: SignOptions = { expiresIn: "1d" };
@@ -27,8 +19,7 @@ const signToken = (payload: AuthTokenPayload): string => {
 };
 
 // ---------- Registration ----------
-export const registerEmployer = (data: Partial<IEmployer>) =>
-  EmployerModel.create(data);
+export const registerEmployer = (data: Partial<IEmployer>) => EmployerModel.create(data);
 
 const MAX_EMPLOYEES_PER_TENANT = 5000;
 
@@ -38,7 +29,7 @@ const MAX_EMPLOYEES_PER_TENANT = 5000;
  */
 export const registerEmployee = async (
   data: Partial<IEmployee>,
-  employerAdminCode: string
+  employerAdminCode: string,
 ): Promise<IEmployee> => {
   const employer = await EmployerModel.findOne({
     adminCode: employerAdminCode,
@@ -57,10 +48,7 @@ export const registerEmployee = async (
     adminCode: employer.adminCode,
   });
 
-  await EmployerModel.updateOne(
-    { _id: employer._id },
-    { $addToSet: { employees: employee._id } }
-  );
+  await EmployerModel.updateOne({ _id: employer._id }, { $addToSet: { employees: employee._id } });
 
   return employee;
 };
@@ -69,7 +57,7 @@ export const registerEmployee = async (
 export const loginUser = async (
   email: string,
   password: string,
-  type: UserRole
+  type: UserRole,
 ): Promise<string> => {
   const user =
     type === "employer"
@@ -104,14 +92,11 @@ interface EmployerStats {
 
 const computeStats = (
   employees: IEmployee[],
-  roleSalaries: Record<string, number>
+  roleSalaries: Record<string, number>,
 ): EmployerStats =>
   employees.reduce<EmployerStats>(
     (acc, emp) => {
-      const salary =
-        roleSalaries[emp.role.toLowerCase()] ??
-        roleSalaries["default"] ??
-        0;
+      const salary = roleSalaries[emp.role.toLowerCase()] ?? roleSalaries["default"] ?? 0;
 
       acc.totalPayroll += salary;
 
@@ -124,7 +109,7 @@ const computeStats = (
     {
       totalPayroll: 0,
       missingInfoCount: 0,
-    }
+    },
   );
 
 export const getEmployerEmployees = async (employerId: string) => {
@@ -164,7 +149,7 @@ export const getEmployerEmployees = async (employerId: string) => {
 
 export const updateRoleSalaries = async (
   employerId: string,
-  roleSalaries: Record<string, number>
+  roleSalaries: Record<string, number>,
 ) => {
   const employer = await EmployerModel.findById(employerId);
 
@@ -184,10 +169,7 @@ export const updateRoleSalaries = async (
 
 // ---------- Tenant-scoped employee access ----------
 /** Find an employee that belongs to the caller's tenant; 404 on miss (no existence leak). */
-export const findEmployeeInTenant = async (
-  employeeId: string,
-  adminCode: string
-) => {
+export const findEmployeeInTenant = async (employeeId: string, adminCode: string) => {
   const employee = await EmployeeModel.findOne({
     _id: employeeId,
     adminCode,
@@ -203,7 +185,7 @@ export const findEmployeeInTenant = async (
 export const updateEmployeeInTenant = async (
   employeeId: string,
   adminCode: string,
-  updates: Partial<IEmployee>
+  updates: Partial<IEmployee>,
 ) => {
   const employee = await EmployeeModel.findOneAndUpdate(
     {
@@ -214,7 +196,7 @@ export const updateEmployeeInTenant = async (
     {
       new: true,
       runValidators: true,
-    }
+    },
   );
 
   if (!employee) {
@@ -224,10 +206,7 @@ export const updateEmployeeInTenant = async (
   return employee;
 };
 
-export const deleteEmployeeInTenant = async (
-  employeeId: string,
-  adminCode: string
-) => {
+export const deleteEmployeeInTenant = async (employeeId: string, adminCode: string) => {
   const employee = await EmployeeModel.findOneAndDelete({
     _id: employeeId,
     adminCode,
@@ -243,7 +222,7 @@ export const deleteEmployeeInTenant = async (
       $pull: {
         employees: employee._id,
       },
-    }
+    },
   );
 
   return employee;
@@ -256,10 +235,7 @@ const RESET_TTL_MS = 5 * 60 * 1000;
  * Generate a reset link and email it.
  * Silently no-ops if the address is unknown — prevents account-enumeration.
  */
-export const sendResetPasswordLink = async (
-  email: string,
-  type: UserRole
-): Promise<void> => {
+export const sendResetPasswordLink = async (email: string, type: UserRole): Promise<void> => {
   const user =
     type === "employer"
       ? await EmployerModel.findOne({ email })
@@ -272,22 +248,20 @@ export const sendResetPasswordLink = async (
 
   user.resetPasswordToken = sha256(rawToken);
 
-  user.resetPasswordExpires = new Date(
-    Date.now() + RESET_TTL_MS
-  );
+  user.resetPasswordExpires = new Date(Date.now() + RESET_TTL_MS);
 
   await user.save();
 
   const resetLink =
-    `${process.env.FRONTEND_URL}` +
-    `/reset-password?token=${rawToken}&side=${type}`;
+    `${process.env.FRONTEND_URL}` + `/reset-password?token=${rawToken}&side=${type}`;
 
-  await transporter.sendMail({
-    from: process.env.EMAIL,
-    to: user.email,
-    subject: "Password Reset",
-
-    html: `
+  // Never let a delivery failure change the response: the caller always gets
+  // the same "if an account exists" message, so failures can't reveal accounts.
+  try {
+    await sendEmail({
+      to: user.email,
+      subject: "Password Reset",
+      html: `
       <h2>Password Reset</h2>
 
       <p>
@@ -299,13 +273,17 @@ export const sendResetPasswordLink = async (
         Reset Password
       </a>
     `,
-  });
+      text: `Reset your password (link expires in 5 minutes): ${resetLink}`,
+    });
+  } catch (err) {
+    console.error(`Password reset email to ${type} failed:`, err);
+  }
 };
 
 export const resetPasswordService = async (
   rawToken: string,
   newPassword: string,
-  type: UserRole
+  type: UserRole,
 ): Promise<void> => {
   const tokenHash = sha256(rawToken);
 
@@ -325,10 +303,7 @@ export const resetPasswordService = async (
         }).select("+password");
 
   if (!user) {
-    throw new AppError(
-      "Token is invalid or has expired",
-      400
-    );
+    throw new AppError("Token is invalid or has expired", 400);
   }
 
   // pre-save hook re-hashes password

@@ -12,7 +12,8 @@ const ResetPassword = () => {
   const nav = useNavigate();
   const [params] = useSearchParams();
   const token = params.get("token") ?? "";
-  const side = (params.get("side") === "employer" ? "employer" : "employee") as "employer" | "employee";
+  const side = (params.get("side") === "employer" ? "employer" : "employee") as
+    "employer" | "employee";
 
   const [password, setPassword] = useState("");
   const [confirm, setConfirm] = useState("");
@@ -34,7 +35,7 @@ const ResetPassword = () => {
             subtitle: "Pick something only you would know — at least 8 characters.",
             backTo: "/login",
           },
-    [side]
+    [side],
   );
 
   const tokenMissing = !token;
@@ -129,6 +130,6 @@ const ResetPassword = () => {
       )}
     </AuthShell>
   );
-}
+};
 
-export default ResetPassword
+export default ResetPassword;

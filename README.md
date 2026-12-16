@@ -23,7 +23,7 @@ WorkspaceOS is a modern workforce management platform for fast-moving employers.
    cd frontend && npm install && cd ../backend && npm install
    ```
 
-1. **Environment**: Create `.env` in `backend/` with `PORT`, `MONGO_URI`, `JWT_SECRET`, `CLIENT_URL`, `EMAIL_USER`, `EMAIL_PASS`.
+1. **Environment**: Set these for `backend/` (on Render, or exported in your shell locally): `MONGO_URI`, `JWT_SECRET`, `FRONTEND_URL`, `BREVO_API_KEY`, `EMAIL` (a Brevo-verified sender), optional `EMAIL_FROM_NAME`, `NODE_ENV`. The frontend needs no API URL: `frontend/vercel.json` proxies `/api` to the Render service, and `vite.config.ts` proxies it to `http://localhost:5000` in dev.
 
 1. **Run**:
 

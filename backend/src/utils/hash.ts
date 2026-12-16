@@ -5,5 +5,4 @@ export const sha256 = (value: string): string =>
   crypto.createHash("sha256").update(value).digest("hex");
 
 /** URL-safe random token (hex). */
-export const randomToken = (bytes = 32): string =>
-  crypto.randomBytes(bytes).toString("hex");
+export const randomToken = (bytes = 32): string => crypto.randomBytes(bytes).toString("hex");

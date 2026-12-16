@@ -77,9 +77,7 @@ export const forgotPassword =
       const { email } = req.body as { email: string };
       await UserService.sendResetPasswordLink(email, type);
       // Same response regardless of whether the account exists
-      res.json(
-        ok(undefined, "If an account exists, a reset link has been sent.")
-      );
+      res.json(ok(undefined, "If an account exists, a reset link has been sent."));
     } catch (error) {
       next(error);
     }
@@ -151,7 +149,7 @@ export const updateEmployee: RequestHandler = async (req, res, next) => {
     const employee = await UserService.updateEmployeeInTenant(
       String(req.params.id),
       adminCode,
-      req.body
+      req.body,
     );
     res.json(ok({ employee }));
   } catch (error) {

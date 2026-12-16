@@ -6,7 +6,7 @@ import { AddWorkerDialog } from "@/components/AddWorkerDialog";
 import { PayrollSettingsModal } from "@/components/PayrollSettingsModal";
 import { Input } from "@/components/ui/input";
 import { api, ApiResponse, ListWorkersResponse } from "@/lib/api";
-import { Search, Users, AlertCircle, DollarSign, Copy, Check } from "lucide-react";
+import { Search, Users, AlertCircle, DollarSign, Copy, Check, type LucideIcon } from "lucide-react";
 import { toast } from "sonner";
 
 const Stat = ({
@@ -16,7 +16,7 @@ const Stat = ({
   accent,
   mono,
 }: {
-  icon: any;
+  icon: LucideIcon;
   label: string;
   value: string;
   accent?: boolean;
@@ -32,20 +32,12 @@ const Stat = ({
         <Icon className="h-5 w-5" />
       </div>
       <div>
-        <p className="text-xs uppercase tracking-wider text-muted-foreground">
-          {label}
-        </p>
-        <p
-          className={`font-display text-2xl font-bold ${
-            mono ? "font-mono" : ""
-          }`}
-        >
-          {value}
-        </p>
+        <p className="text-xs uppercase tracking-wider text-muted-foreground">{label}</p>
+        <p className={`font-display text-2xl font-bold ${mono ? "font-mono" : ""}`}>{value}</p>
       </div>
     </div>
   );
-}
+};
 
 const EmployerDashboard = () => {
   const [q, setQ] = useState("");
@@ -61,10 +53,19 @@ const EmployerDashboard = () => {
     };
   };
 
-  const { data, isLoading, error, mutate } = useSWR<
-    ApiResponse<ListWorkersResponse>
-  >("/employees", fetchWorkers);
+  const { data, isLoading, error, mutate } = useSWR<ApiResponse<ListWorkersResponse>>(
+    "/employees",
+    fetchWorkers,
+  );
 
+  const workers = useMemo(() => data?.data?.employees ?? [], [data]);
+  const filtered = useMemo(() => {
+    const t = q.trim().toLowerCase();
+    if (!t) return workers;
+    return workers.filter((w) =>
+      [w.name, w.role, w.email, w.phone, w.status].some((v) => (v || "").toLowerCase().includes(t)),
+    );
+  }, [q, workers]);
 
   if (error) {
     return (
@@ -76,8 +77,8 @@ const EmployerDashboard = () => {
             <p className="mt-2 text-sm text-muted-foreground">
               {error.message || "Something went wrong fetching employees."}
             </p>
-            <button 
-              onClick={() => mutate()} 
+            <button
+              onClick={() => mutate()}
               className="mt-6 inline-flex h-11 items-center justify-center rounded-lg bg-accent px-6 font-medium text-accent-foreground transition-base hover:bg-accent/90"
             >
               Try again
@@ -90,17 +91,6 @@ const EmployerDashboard = () => {
 
   const employer = data?.data?.employer;
   const stats = data?.data?.stats;
-  const workers = data?.data?.employees || [];
-
-  const filtered = useMemo(() => {
-    const t = q.trim().toLowerCase();
-    if (!t) return workers;
-    return workers.filter(w =>
-      [w.name, w.role, w.email, w.phone, w.status].some(v =>
-        (v || "").toLowerCase().includes(t)
-      )
-    );
-  }, [q, workers]);
 
   const copyAdminCode = () => {
     if (!employer?.adminCode) return;
@@ -119,25 +109,22 @@ const EmployerDashboard = () => {
               <p className="font-mono text-xs uppercase tracking-widest text-accent">
                 {employer?.name || "Workforce"}
               </p>
-              <h1 className="mt-2 font-display text-4xl font-bold tracking-tight sm:text-5xl">Your team</h1>
+              <h1 className="mt-2 font-display text-4xl font-bold tracking-tight sm:text-5xl">
+                Your team
+              </h1>
               <p className="mt-2 max-w-xl text-muted-foreground">
                 Manage your workforce, track payroll estimates, and onboard new staff.
               </p>
             </div>
             <div className="flex items-center gap-2">
-              <PayrollSettingsModal
-                roleSalaries={employer?.roleSalaries}
-                mutate={mutate}
-              />
+              <PayrollSettingsModal roleSalaries={employer?.roleSalaries} mutate={mutate} />
               {employer?.adminCode && (
-                <button 
+                <button
                   onClick={copyAdminCode}
                   className="flex items-center gap-2 rounded-lg border border-border bg-card px-4 py-2 text-sm transition-base hover:bg-secondary"
                 >
                   <span className="text-muted-foreground">Admin Code:</span>
-                  <span className="font-mono font-bold text-accent">
-                    {employer.adminCode}
-                  </span>
+                  <span className="font-mono font-bold text-accent">{employer.adminCode}</span>
                   {copied ? (
                     <Check className="h-4 w-4 text-emerald-500" />
                   ) : (
@@ -149,22 +136,22 @@ const EmployerDashboard = () => {
           </div>
 
           <div className="mt-8 grid gap-4 sm:grid-cols-3">
-            <Stat 
-              icon={Users} 
-              label="Total workers" 
-              value={stats?.totalEmployees?.toString() || "0"} 
+            <Stat
+              icon={Users}
+              label="Total workers"
+              value={stats?.totalEmployees?.toString() || "0"}
             />
-            <Stat 
-              icon={AlertCircle} 
-              label="Missing Info" 
-              value={stats?.missingInfoCount?.toString() || "0"} 
+            <Stat
+              icon={AlertCircle}
+              label="Missing Info"
+              value={stats?.missingInfoCount?.toString() || "0"}
               accent={Number(stats?.missingInfoCount) > 0}
             />
-            <Stat 
-              icon={DollarSign} 
-              label="Est. Payroll" 
-              value={`$${stats?.estimatedMonthlyPayroll?.toLocaleString() || "0"}`} 
-              mono 
+            <Stat
+              icon={DollarSign}
+              label="Est. Payroll"
+              value={`$${stats?.estimatedMonthlyPayroll?.toLocaleString() || "0"}`}
+              mono
             />
           </div>
         </div>
@@ -182,7 +169,8 @@ const EmployerDashboard = () => {
             />
           </div>
           <p className="text-sm text-muted-foreground">
-            Showing <span className="font-semibold text-foreground">{filtered.length}</span> of {workers.length}
+            Showing <span className="font-semibold text-foreground">{filtered.length}</span> of{" "}
+            {workers.length}
           </p>
         </div>
 
@@ -194,13 +182,13 @@ const EmployerDashboard = () => {
           </div>
         ) : (
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {filtered.map(w => (
+            {filtered.map((w) => (
               <WorkerCard key={w._id} worker={w} />
             ))}
             {/* Pass the employer's adminCode as the default */}
-            <AddWorkerDialog 
-              defaultAdminCode={employer?.adminCode || ""} 
-              onCreated={() => mutate()} 
+            <AddWorkerDialog
+              defaultAdminCode={employer?.adminCode || ""}
+              onCreated={() => mutate()}
             />
           </div>
         )}
@@ -216,5 +204,5 @@ const EmployerDashboard = () => {
       </section>
     </PortalShell>
   );
-}
+};
 export default EmployerDashboard;

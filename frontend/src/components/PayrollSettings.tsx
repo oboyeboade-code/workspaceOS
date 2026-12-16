@@ -19,11 +19,7 @@ interface PayrollSettingsProps {
   onClose?: () => void;
 }
 
-export const PayrollSettings = ({
-  roleSalaries,
-  mutate,
-  onClose,
-}: PayrollSettingsProps) => {
+export const PayrollSettings = ({ roleSalaries, mutate, onClose }: PayrollSettingsProps) => {
   const [roles, setRoles] = useState<RoleSalary[]>([]);
   const [defaultSalary, setDefaultSalary] = useState<string>("");
   const [saving, setSaving] = useState(false);
@@ -32,32 +28,27 @@ export const PayrollSettings = ({
     if (!roleSalaries) return;
 
     const mapped: RoleSalary[] = Object.entries(roleSalaries)
-     .filter(([key]) => key!== "default")
-     .map(([role, salary]) => ({
+      .filter(([key]) => key !== "default")
+      .map(([role, salary]) => ({
         id: crypto.randomUUID(),
         role,
         salary: String(salary),
       }));
 
     setRoles(mapped);
-    setDefaultSalary(String(roleSalaries.default?? ""));
+    setDefaultSalary(String(roleSalaries.default ?? ""));
   }, [roleSalaries]);
 
   const updateRole = (id: string, patch: Partial<RoleSalary>) => {
-    setRoles((prev) =>
-      prev.map((r) => (r.id === id? {...r,...patch } : r))
-    );
+    setRoles((prev) => prev.map((r) => (r.id === id ? { ...r, ...patch } : r)));
   };
 
   const addRole = () => {
-    setRoles((prev) => [
-     ...prev,
-      { id: crypto.randomUUID(), role: "", salary: "" },
-    ]);
+    setRoles((prev) => [...prev, { id: crypto.randomUUID(), role: "", salary: "" }]);
   };
 
   const removeRole = (id: string) => {
-    setRoles((prev) => prev.filter((r) => r.id!== id));
+    setRoles((prev) => prev.filter((r) => r.id !== id));
   };
 
   const handleSave = async (e: React.FormEvent) => {
@@ -66,13 +57,10 @@ export const PayrollSettings = ({
 
     const payload = {
       roleSalaries: {
-       ...Object.fromEntries(
+        ...Object.fromEntries(
           roles
-           .filter((r) => r.role.trim().length > 0)
-           .map((r) => [
-              r.role.trim().toLowerCase(),
-              Number(r.salary) || 0,
-            ])
+            .filter((r) => r.role.trim().length > 0)
+            .map((r) => [r.role.trim().toLowerCase(), Number(r.salary) || 0]),
         ),
         default: Number(defaultSalary) || 0,
       },
@@ -105,34 +93,23 @@ export const PayrollSettings = ({
         </div>
 
         {roles.map((r) => (
-          <div
-            key={r.id}
-            className="grid gap-3 sm:grid-cols-[1fr_160px_40px] sm:items-center"
-          >
+          <div key={r.id} className="grid gap-3 sm:grid-cols-[1fr_160px_40px] sm:items-center">
             <div className="space-y-1 sm:space-y-0">
-              <Label className="text-xs text-muted-foreground sm:hidden">
-                Role
-              </Label>
+              <Label className="text-xs text-muted-foreground sm:hidden">Role</Label>
               <Input
                 placeholder="e.g. lead engineer"
                 value={r.role}
-                onChange={(e) =>
-                  updateRole(r.id, { role: e.target.value })
-                }
+                onChange={(e) => updateRole(r.id, { role: e.target.value })}
               />
             </div>
 
             <div className="space-y-1 sm:space-y-0">
-              <Label className="text-xs text-muted-foreground sm:hidden">
-                Monthly salary
-              </Label>
+              <Label className="text-xs text-muted-foreground sm:hidden">Monthly salary</Label>
               <Input
                 type="number"
                 min={0}
                 value={r.salary}
-                onChange={(e) =>
-                  updateRole(r.id, { salary: e.target.value })
-                }
+                onChange={(e) => updateRole(r.id, { salary: e.target.value })}
               />
             </div>
 
@@ -149,12 +126,7 @@ export const PayrollSettings = ({
           </div>
         ))}
 
-        <Button
-          type="button"
-          variant="outline"
-          onClick={addRole}
-          className="w-full"
-        >
+        <Button type="button" variant="outline" onClick={addRole} className="w-full">
           <Plus className="mr-2 h-4 w-4" />
           Add role
         </Button>
@@ -175,16 +147,11 @@ export const PayrollSettings = ({
       </div>
 
       <DialogFooter>
-        <Button
-          type="button"
-          variant="ghost"
-          onClick={onClose}
-          disabled={saving}
-        >
+        <Button type="button" variant="ghost" onClick={onClose} disabled={saving}>
           Cancel
         </Button>
         <Button type="submit" disabled={saving}>
-          {saving? (
+          {saving ? (
             <Loader2 className="h-4 w-4 animate-spin" />
           ) : (
             <>
