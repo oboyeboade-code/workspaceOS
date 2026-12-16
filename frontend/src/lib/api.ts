@@ -1,7 +1,11 @@
 import { toast } from "sonner";
 import type { NavigateFunction } from "react-router-dom";
 
-const API_URL = import.meta.env.VITE_HEROKU_API_URL;
+// Empty by default: the browser calls /api/... on the frontend's own domain and
+// Vercel (vercel.json) or the Vite dev server (vite.config.ts) forwards it to the
+// backend. Keeping the API same-origin makes the auth cookie first-party, so
+// Safari and Incognito don't block it.
+const API_URL = import.meta.env.VITE_API_URL ?? "";
 // ======================================================
 // Types
 // ======================================================
@@ -59,11 +63,11 @@ export type AuthUser = {
 
 const validateEmail = (email: string) => {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
-}
+};
 
 const request = async <T = unknown>(
   endpoint: string,
-  options: RequestInit = {}
+  options: RequestInit = {},
 ): Promise<ApiResponse<T>> => {
   try {
     const res = await fetch(`${API_URL}${endpoint}`, {
@@ -89,9 +93,7 @@ const request = async <T = unknown>(
 
     return {
       ok: res.ok,
-      message:
-        payload?.message ||
-        (res.ok ? "Request successful" : "Request failed"),
+      message: payload?.message || (res.ok ? "Request successful" : "Request failed"),
       data: payload?.data,
       errors: payload?.errors,
     };
@@ -101,15 +103,14 @@ const request = async <T = unknown>(
       message: "Network error. Please check your connection.",
     };
   }
-}
+};
 
 // ======================================================
 // Utilities
 // ======================================================
 
 export const generatePassword = (length = 8) => {
-  const chars =
-    "abcdefghijkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  const chars = "abcdefghijkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 
   let out = "";
 
@@ -118,7 +119,7 @@ export const generatePassword = (length = 8) => {
   }
 
   return out;
-}
+};
 
 // ======================================================
 // API
@@ -149,10 +150,7 @@ export const api = {
     return user;
   },
 
-  async loginEmployer(
-    email: string,
-    password: string
-  ): Promise<ApiResponse> {
+  async loginEmployer(email: string, password: string): Promise<ApiResponse> {
     return request("/api/v1/login-employer", {
       method: "POST",
       body: JSON.stringify({
@@ -162,10 +160,7 @@ export const api = {
     });
   },
 
-  async loginEmployee(
-    email: string,
-    password: string
-  ): Promise<ApiResponse> {
+  async loginEmployee(email: string, password: string): Promise<ApiResponse> {
     return request("/api/v1/login-employee", {
       method: "POST",
       body: JSON.stringify({
@@ -175,9 +170,7 @@ export const api = {
     });
   },
 
-  async registerEmployer(
-    payload: Record<string, string>
-  ): Promise<ApiResponse> {
+  async registerEmployer(payload: Record<string, string>): Promise<ApiResponse> {
     return request("/api/v1/register-employer", {
       method: "POST",
       body: JSON.stringify(payload),
@@ -190,10 +183,7 @@ export const api = {
     });
   },
 
-  async forgotPassword(
-    email: string,
-    kind: "employer" | "employee"
-  ): Promise<ApiResponse> {
+  async forgotPassword(email: string, kind: "employer" | "employee"): Promise<ApiResponse> {
     if (!validateEmail(email)) {
       return {
         ok: false,
@@ -210,7 +200,7 @@ export const api = {
   async resetPassword(
     token: string,
     password: string,
-    kind: "employer" | "employee"
+    kind: "employer" | "employee",
   ): Promise<ApiResponse> {
     if (!token) {
       return {
@@ -242,7 +232,7 @@ export const api = {
   async createWorker(
     payload: Omit<Worker, "_id" | "createdAt"> & {
       password: string;
-    }
+    },
   ): Promise<ApiResponse> {
     return request("/api/v1/register-employee", {
       method: "POST",
@@ -257,12 +247,9 @@ export const api = {
   },
 
   async getWorker(id: string): Promise<ApiResponse<Worker>> {
-    const res = await request<{ employee: Worker }>(
-      `/api/v1/employees/${id}`,
-      {
-        method: "GET",
-      }
-    );
+    const res = await request<{ employee: Worker }>(`/api/v1/employees/${id}`, {
+      method: "GET",
+    });
 
     return {
       ok: res.ok,
@@ -272,17 +259,11 @@ export const api = {
     };
   },
 
-  async updateWorker(
-    id: string,
-    payload: Partial<Worker>
-  ): Promise<ApiResponse<Worker>> {
-    const res = await request<{ employee: Worker }>(
-      `/api/v1/employees/${id}`,
-      {
-        method: "PUT",
-        body: JSON.stringify(payload),
-      }
-    );
+  async updateWorker(id: string, payload: Partial<Worker>): Promise<ApiResponse<Worker>> {
+    const res = await request<{ employee: Worker }>(`/api/v1/employees/${id}`, {
+      method: "PUT",
+      body: JSON.stringify(payload),
+    });
 
     return {
       ok: res.ok,
@@ -299,12 +280,9 @@ export const api = {
   },
 
   async me(): Promise<ApiResponse<Worker>> {
-    const res = await request<{ employee: Worker }>(
-      "/api/v1/employees/me",
-      {
-        method: "GET",
-      }
-    );
+    const res = await request<{ employee: Worker }>("/api/v1/employees/me", {
+      method: "GET",
+    });
 
     return {
       ok: res.ok,
@@ -318,19 +296,13 @@ export const api = {
   // Employer
   // ====================================================
 
-  async updateRoleSalaries(
-    roleSalaries: RoleSalaries
-  ): Promise<ApiResponse<RoleSalaries>> {
-    return request<RoleSalaries>(
-      "/api/v1/employer/role-salaries",
-      {
-        method: "PUT",
-        body: JSON.stringify({ roleSalaries }),
-      }
-    );
+  async updateRoleSalaries(roleSalaries: RoleSalaries): Promise<ApiResponse<RoleSalaries>> {
+    return request<RoleSalaries>("/api/v1/employer/role-salaries", {
+      method: "PUT",
+      body: JSON.stringify({ roleSalaries }),
+    });
   },
 };
-
 
 // Handles demo login via FAB: logs in with hardcoded credentials for employer/employee
 // and redirects to the appropriate dashboard. Toasts are positioned bottom-left to appear near FAB.
@@ -338,9 +310,9 @@ export const api = {
 type DemoRole = "employer" | "employee";
 
 const DEMO_CREDS = {
-  employer: { email: 'demo-employer@workspace.com', password: '12348765' },
-  employee: { email: 'demo-employee@workspace.com', password: '12348765' },
-} as const
+  employer: { email: "demo-employer@workspace.com", password: "12348765" },
+  employee: { email: "demo-employee@workspace.com", password: "12348765" },
+} as const;
 
 type DemoLoginParams = {
   role: DemoRole;
@@ -348,18 +320,15 @@ type DemoLoginParams = {
   navigate: NavigateFunction;
 };
 
-export const handleDemoLogin = async ({
-  role,
-  setLoading,
-  navigate,
-}: DemoLoginParams) => {
+export const handleDemoLogin = async ({ role, setLoading, navigate }: DemoLoginParams) => {
   try {
     setLoading(true);
     const creds = DEMO_CREDS[role];
 
-    const res = role === 'employer'
-   ? await api.loginEmployer(creds.email, creds.password)
-      : await api.loginEmployee(creds.email, creds.password);
+    const res =
+      role === "employer"
+        ? await api.loginEmployer(creds.email, creds.password)
+        : await api.loginEmployee(creds.email, creds.password);
 
     if (!res.ok) {
       toast.error("Demo login failed", {
@@ -373,12 +342,11 @@ export const handleDemoLogin = async ({
     });
 
     // Redirect based on role
-    const route = role === 'employer'? '/employer' : '/employee';
+    const route = role === "employer" ? "/employer" : "/employee";
     navigate(route, { replace: true });
-
-  } catch (err: any) {
+  } catch (err) {
     toast.error("Error", {
-      description: err.message || "Something went wrong",
+      description: err instanceof Error ? err.message : "Something went wrong",
     });
   } finally {
     setLoading(false);
