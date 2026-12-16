@@ -61,14 +61,18 @@ const ForgotPassword = () => {
               <p className="text-sm text-muted-foreground">
                 If an account exists for{" "}
                 <span className="font-medium text-foreground">{email}</span>, we've sent a reset
-                link. The link will expire in 30 minutes.
+                link. The link will expire in 5 minutes.
+              </p>
+              <p className="text-sm text-muted-foreground">
+                It can take a minute or two to arrive. If you don't see it, check your spam or junk
+                folder.
               </p>
             </div>
           </div>
           <div className="flex flex-col gap-2 text-sm text-muted-foreground">
             <p className="inline-flex items-center gap-1.5">
-              <CheckCircle2 className="h-4 w-4 text-accent" /> Didn't get it? Check spam or try
-              again in a minute.
+              <CheckCircle2 className="h-4 w-4 text-accent" /> Still no email? Try again in a
+              minute.
             </p>
             <button
               type="button"
