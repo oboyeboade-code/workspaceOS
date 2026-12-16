@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { api } from "@/lib/api";
-const { getMe } = api
+const { getMe } = api;
 
 export const useAuthRedirect = () => {
   const nav = useNavigate();
@@ -20,7 +20,7 @@ export const useAuthRedirect = () => {
         nav("/employee");
       }
     });
-  }, []);
+  }, [nav]);
 
   return { loading };
-}
+};
