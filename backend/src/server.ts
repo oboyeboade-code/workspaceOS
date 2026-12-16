@@ -1,4 +1,4 @@
-// import "./config/env.js";
+import "./config/env.js";
 import express, { Request, Response } from "express";
 import mongoose from "mongoose";
 import cookieParser from "cookie-parser";
@@ -10,7 +10,9 @@ import { globalErrorHandler, notFoundHandler } from "./middleware/errorMiddlewar
 import { apiLimiter } from "./middleware/rateLimit.js";
 
 const app = express();
-app.set("trust proxy", 1);
+// Requests arrive via Vercel's proxy and then Render's load balancer, so the
+// real client IP is 2 hops back. Rate limits are keyed on it.
+app.set("trust proxy", Number(process.env.TRUST_PROXY_HOPS ?? 2));
 
 const PORT = Number(process.env.PORT) || 5000;
 const FRONTEND_ORIGIN = process.env.FRONTEND_URL || "https://workspaceos.vercel.app";
@@ -23,7 +25,7 @@ app.use(
   cors({
     origin: FRONTEND_ORIGIN,
     credentials: true,
-  })
+  }),
 );
 
 // ----- Routes -----
